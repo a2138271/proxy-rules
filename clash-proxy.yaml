@@ -98,6 +98,9 @@ payload:
   # Games / Steam
   - DOMAIN-SUFFIX,steampowered.com
   - DOMAIN-SUFFIX,worldofairports.com
+  - DOMAIN,www.novastargame.net
+  - DOMAIN,r1.novastargame.net
+  - DOMAIN-SUFFIX,azurlane.tw
   - DOMAIN-SUFFIX,brawlstars.com
   - DOMAIN-SUFFIX,brawlstarsgame.com
   - DOMAIN-SUFFIX,supercell.com
