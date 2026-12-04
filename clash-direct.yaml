@@ -1,4 +1,14 @@
 payload:
+  # Personal site / HBO Max
+  - DOMAIN,admin.zhuojiacheng.com
+  - DOMAIN-SUFFIX,hbomax.com
+  - DOMAIN-SUFFIX,hbomaxcdn.com
+  - DOMAIN-SUFFIX,max.com
+  - DOMAIN-SUFFIX,discomax.com
+  - DOMAIN-SUFFIX,warnermediacdn.com
+  - DOMAIN-SUFFIX,hbomaxdash.s.llnwi.net
+  - DOMAIN-SUFFIX,hbo.com
+
   # 微信 / 国内
   - DOMAIN-SUFFIX,qq.com
   - DOMAIN-SUFFIX,wechat.com

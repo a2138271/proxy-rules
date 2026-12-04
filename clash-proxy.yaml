@@ -24,6 +24,7 @@ payload:
   - DOMAIN-SUFFIX,appspot.com
 
   # Overseas services
+  - DOMAIN-SUFFIX,makerworld.com
   - DOMAIN-SUFFIX,discord.com
   - DOMAIN-SUFFIX,spotify.com
   - DOMAIN-SUFFIX,paypal.com
@@ -98,8 +99,7 @@ payload:
   # Games / Steam
   - DOMAIN-SUFFIX,steampowered.com
   - DOMAIN-SUFFIX,worldofairports.com
-  - DOMAIN,www.novastargame.net
-  - DOMAIN,r1.novastargame.net
+  - DOMAIN-SUFFIX,novastargame.net
   - DOMAIN-SUFFIX,azurlane.tw
   - DOMAIN-SUFFIX,brawlstars.com
   - DOMAIN-SUFFIX,brawlstarsgame.com
@@ -112,7 +112,6 @@ payload:
   - DOMAIN-SUFFIX,licdn.com
   - DOMAIN-SUFFIX,amplitude.com
   - DOMAIN-SUFFIX,groupon.com
-  - DOMAIN-SUFFIX,hbo.com
   - DOMAIN-SUFFIX,nychinaren.com
   - DOMAIN-SUFFIX,textme-app.com
   - DOMAIN-SUFFIX,textnow.me
