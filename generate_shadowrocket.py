@@ -5,6 +5,8 @@ root = Path(__file__).resolve().parent
 groups = [('openai', '🤖 OpenAI'), ('proxy', 'PROXY'), ('direct', 'DIRECT')]
 lines = ['# Generated from clash-*.yaml', '[Proxy Group]',
          '🤖 OpenAI = select, policy-regex-filter=^other$', '', '[Rule]']
+# Match the desktop update host before the broader oaistatic.com rule.
+lines.append('DOMAIN,persistent.oaistatic.com,DIRECT')
 seen = {}
 for name, policy in groups:
     rules = yaml.safe_load((root / f'clash-{name}.yaml').read_text())['payload']
