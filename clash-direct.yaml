@@ -1,4 +1,7 @@
 payload:
+  # Codex / ChatGPT desktop updates
+  - DOMAIN,persistent.oaistatic.com
+
   # Personal site / HBO Max
   - DOMAIN,admin.zhuojiacheng.com
   - DOMAIN-SUFFIX,hbomax.com

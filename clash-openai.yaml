@@ -1,7 +1,7 @@
 payload:
   - DOMAIN-SUFFIX,chatgpt.com
   - DOMAIN-SUFFIX,openai.com
-  - DOMAIN-SUFFIX,oaistatic.com
+  - AND,((DOMAIN-SUFFIX,oaistatic.com),(NOT,((DOMAIN,persistent.oaistatic.com))))
   - DOMAIN-SUFFIX,oaiusercontent.com
   - DOMAIN-SUFFIX,oaistatsig.com
   - DOMAIN-SUFFIX,openaimerge.com
