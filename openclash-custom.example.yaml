@@ -1,26 +1,60 @@
+# 规则集顺序示例。使用前须在私有配置中定义同名策略组。
 rule-providers:
-  openai:
+  claude:
     type: http
     behavior: classical
     format: yaml
-    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-openai.yaml
-    path: ./rule_provider/shared-openai.yaml
+    proxy: 通用代理
+    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-claude.yaml
+    path: ./rule_provider/unified-v2-claude.yaml
+    interval: 3600
+  streaming:
+    type: http
+    behavior: classical
+    format: yaml
+    proxy: 通用代理
+    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-streaming.yaml
+    path: ./rule_provider/unified-v2-streaming.yaml
+    interval: 3600
+  ai:
+    type: http
+    behavior: classical
+    format: yaml
+    proxy: 通用代理
+    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-ai.yaml
+    path: ./rule_provider/unified-v2-ai.yaml
     interval: 3600
   proxy:
     type: http
     behavior: classical
     format: yaml
+    proxy: 通用代理
     url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-proxy.yaml
-    path: ./rule_provider/shared-proxy.yaml
+    path: ./rule_provider/unified-v2-proxy.yaml
     interval: 3600
   direct:
     type: http
     behavior: classical
     format: yaml
+    proxy: 通用代理
     url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-direct.yaml
-    path: ./rule_provider/shared-direct.yaml
+    path: ./rule_provider/unified-v2-direct.yaml
+    interval: 3600
+  reject:
+    type: http
+    behavior: classical
+    format: yaml
+    proxy: 通用代理
+    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-reject.yaml
+    path: ./rule_provider/unified-v2-reject.yaml
     interval: 3600
 rules:
-- RULE-SET,openai,🤖 OpenAI
-- RULE-SET,proxy,迷人的桃子
+- DOMAIN,persistent.oaistatic.com,DIRECT
+- RULE-SET,claude,Claude 专用组
+- RULE-SET,streaming,影视专用组
+- RULE-SET,ai,其他 AI 专用组
+- RULE-SET,proxy,通用代理
 - RULE-SET,direct,DIRECT
+- RULE-SET,reject,广告拦截
+- GEOIP,CN,DIRECT
+- MATCH,通用代理
