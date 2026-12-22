@@ -8,13 +8,21 @@ rule-providers:
     url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-claude.yaml
     path: ./rule_provider/unified-v2-claude.yaml
     interval: 3600
-  streaming:
+  netflix:
     type: http
     behavior: classical
     format: yaml
     proxy: 通用代理
-    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-streaming.yaml
-    path: ./rule_provider/unified-v2-streaming.yaml
+    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-netflix.yaml
+    path: ./rule_provider/unified-v3-netflix.yaml
+    interval: 3600
+  hbo:
+    type: http
+    behavior: classical
+    format: yaml
+    proxy: 通用代理
+    url: https://raw.githubusercontent.com/a2138271/proxy-rules/main/clash-hbo.yaml
+    path: ./rule_provider/unified-v3-hbo.yaml
     interval: 3600
   ai:
     type: http
@@ -51,7 +59,8 @@ rule-providers:
 rules:
 - DOMAIN,persistent.oaistatic.com,DIRECT
 - RULE-SET,claude,Claude 专用组
-- RULE-SET,streaming,影视专用组
+- RULE-SET,netflix,Netflix 专用组
+- RULE-SET,hbo,HBO 专用组
 - RULE-SET,ai,其他 AI 专用组
 - RULE-SET,proxy,通用代理
 - RULE-SET,direct,DIRECT

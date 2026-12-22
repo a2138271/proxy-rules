@@ -7,11 +7,11 @@ import yaml
 ROOT = Path(__file__).resolve().parent
 URL = 'https://raw.githubusercontent.com/a2138271/proxy-rules/main/'
 # Node names are resolved on the device. No server credentials belong here.
-CHOICES = r'(?i)^(other|Bandwagon|reality-proxy|homess|reality-Singapore-proxy|日本 · reality-proxy|美国 · homess|新加坡 · 影视)$'
+CHOICES = r'(?i)^(other|Bandwagon|reality-proxy|homess|日本 · reality-proxy|美国 · homess)$'
+MEDIA = r'(?i)(新加坡|新加玻|Singapore|🇸🇬|香港|Hong[ ._-]*Kong|🇭🇰|(?:^|[^a-z])(?:HK|SG)(?:[^a-z]|$)|^(?:other|Bandwagon|reality-proxy|homess|日本 · reality-proxy|美国 · homess)$)'
 GROUPS = {
     'Claude 专用组': f'select,PROXY,policy-regex-filter={CHOICES},policy-select-name=homess',
     '其他 AI 专用组': f'select,PROXY,policy-regex-filter={CHOICES},policy-select-name=other',
-    '影视专用组': 'select,policy-regex-filter=^(reality-Singapore-proxy|新加坡 · 影视)$',
     '通用代理': 'select,PROXY,DIRECT,policy-regex-filter=(?i)^(other|Bandwagon|reality-proxy|homess|日本 · reality-proxy|美国 · homess)$,policy-select-name=other',
     '广告拦截': 'select,REJECT,DIRECT,policy-select-name=REJECT',
 }
@@ -21,15 +21,23 @@ def read_yaml(path):
 
 def generate(config):
     providers = config['rule-providers']
-    if set(providers) != {'ai','claude','streaming','proxy','direct','reject'}:
-        raise ValueError('Check the six provider keys')
+    common = {'ai', 'claude', 'proxy', 'direct', 'reject'}
+    if set(providers) == common | {'streaming'}:
+        netflix = hbo = '影视专用组'
+    elif set(providers) == common | {'netflix', 'hbo'}:
+        netflix, hbo = 'Netflix 专用组', 'HBO 专用组'
+    else:
+        raise ValueError('Expected streaming or both netflix and hbo')
+    groups = dict(GROUPS)
+    for name in (netflix, hbo):
+        groups[name] = f'select,policy-regex-filter={MEDIA}'
     used, seen = set(), {}
     lines = ['# Generated locally. Update the provider YAML files and rebuild.',
-             '[Proxy Group]', *[f'{name} = {options}' for name, options in GROUPS.items()],
+             '[Proxy Group]', *[f'{name} = {options}' for name, options in groups.items()],
              '', '[Rule]']
 
     def add(rule, policy):
-        if policy not in GROUPS and policy != 'DIRECT':
+        if policy not in groups and policy != 'DIRECT':
             raise ValueError(f'Unknown policy {policy}')
         kind, value, *options = rule.split(',')
         if not value or options not in ([], ['no-resolve']):
@@ -73,9 +81,10 @@ def generate(config):
     tests = {'claude.ai':'Claude 专用组','api.anthropic.com':'Claude 专用组',
              'chatgpt.com':'其他 AI 专用组','gemini.google.com':'其他 AI 专用组',
              'copilot.microsoft.com':'其他 AI 专用组','cdn.oaistatic.com':'其他 AI 专用组',
-             'persistent.oaistatic.com':'DIRECT','www.netflix.com':'影视专用组',
-             'a.nflxvideo.net':'影视专用组','play.max.com':'影视专用组',
-             'www.hbomax.com':'影视专用组','www.youtube.com':'通用代理',
+             'persistent.oaistatic.com':'DIRECT','www.netflix.com':netflix,
+             'a.nflxvideo.net':netflix,'play.max.com':hbo,
+             'www.hbomax.com':hbo,'default.beam-apac.prd.api.discomax.com':hbo,
+             'fast.com':netflix,'www.youtube.com':'通用代理',
              'store.playstation.com':'DIRECT','ad.doubleclick.net':'广告拦截'}
     for host, expected in tests.items():
         for (kind, value), policy in seen.items():
