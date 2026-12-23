@@ -1,0 +1,84 @@
+name: Sync Shadowrocket rule sets
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'clash-*.yaml'
+      - '.github/workflows/shadowrocket-lists.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '27 20 * * *'
+permissions:
+  contents: write
+# Serialize updates with the original shadowrocket.conf generator.
+concurrency:
+  group: generate-shadowrocket
+  cancel-in-progress: false
+jobs:
+  lists:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Convert seven classical providers for iOS
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lists-env"
+          "$RUNNER_TEMP/lists-env/bin/pip" install --disable-pip-version-check PyYAML==6.0.2
+          "$RUNNER_TEMP/lists-env/bin/python" - <<'PY'
+          from pathlib import Path
+          from ipaddress import ip_network
+          import re
+          import yaml
+
+          output = Path("shadowrocket")
+          output.mkdir(exist_ok=True)
+          for group in ("claude", "ai", "netflix", "hbo", "proxy", "direct", "reject"):
+              path = Path(f"clash-{group}.yaml")
+              payload = yaml.safe_load(path.read_text(encoding="utf-8"))["payload"]
+              if not isinstance(payload, list) or not payload:
+                  raise ValueError(f"{path}: missing rules")
+              rows = []
+              for i, rule in enumerate(payload, 1):
+                  error = f"{path}: invalid or unsupported rule at position {i}"
+                  if not isinstance(rule, str) or not rule.isprintable():
+                      raise ValueError(error)
+                  kind, value, *params = [s.strip() for s in rule.split(",")]
+                  if kind in ("PROCESS-NAME", "SRC-IP-CIDR"):
+                      # Desktop processes and source-device exceptions stay on the router.
+                      continue
+                  if kind in ("IP-CIDR", "IP-CIDR6"):
+                      if params not in ([], ["no-resolve"]):
+                          raise ValueError(error)
+                      net = ip_network(value, strict=False)
+                      if net.version != (6 if kind == "IP-CIDR6" else 4):
+                          raise ValueError(error)
+                      # Retired gateway exception. The active gateway is local to each phone.
+                      if group == "direct" and str(net) == "74.82.223.104/32":
+                          continue
+                      kind, value = "IP-CIDR", str(net)
+                      if group in ("proxy", "direct"):
+                          params = ["no-resolve"]
+                  elif kind in ("DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD"):
+                      if params or not re.fullmatch(r"[\w.-]+", value):
+                          raise ValueError(error)
+                  else:
+                      raise ValueError(error)
+                  rows.append(",".join([kind, value, *params]))
+              if not rows:
+                  raise ValueError(f"{path}: no mobile rules")
+              filename = output / f"{group}.list"
+              filename.write_text("\n".join(dict.fromkeys(rows)) + "\n", encoding="utf-8")
+              print(filename, len(set(rows)))
+          PY
+      - name: Commit only changed lists
+        run: |
+          git add -- shadowrocket/{claude,ai,netflix,hbo,proxy,direct,reject}.list
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh Shadowrocket rule sets'
+            git push origin HEAD:main
+          fi
