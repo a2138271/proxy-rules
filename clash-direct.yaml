@@ -1,4 +1,8 @@
 payload:
+  # App Store
+  - DOMAIN-SUFFIX,apps.apple.com
+  - DOMAIN,itunes.apple.com
+
   # Codex / ChatGPT desktop updates
   - DOMAIN,persistent.oaistatic.com
 
