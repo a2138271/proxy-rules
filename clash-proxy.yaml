@@ -14,6 +14,10 @@ payload:
   - DOMAIN-SUFFIX,gvt2.com
   - DOMAIN-KEYWORD,google
 
+  # Formspree / reCAPTCHA
+  - DOMAIN,formspree.io
+  - DOMAIN,www.recaptcha.net
+
   # AI / Dev
   - DOMAIN-SUFFIX,claude.ai
   - DOMAIN-SUFFIX,anthropic.com
